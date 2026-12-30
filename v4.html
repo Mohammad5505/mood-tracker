@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حاسبة دخل اللعبة</title>
+<meta name="claude:search" content="حاسبة عربية هادئة لدخل لعبة جوال من المشتريات داخلها. تُدخل التحميلات والأسعار والمصاريف في أقسام مطوية، وتعطي الربح النهائي بعد الضريبة ونسبة المتجر، مع حساب عكسي للتحميلات المطلوبة ومقارنة بين حالتين.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Amiri;font-weight:400;src:url(https://calc.local/amiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Amiri;font-weight:400;src:url(https://calc.local/amiri-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+2012-203A,U+20AC}
+@font-face{font-family:Amiri;font-weight:700;src:url(https://calc.local/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Amiri;font-weight:700;src:url(https://calc.local/amiri-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+2012-203A,U+20AC}
+:root{color-scheme:light dark;--bg:light-dark(#eff4f2,#131918);--card:light-dark(#fff,#1c2423);--ink:light-dark(#2a3533,#dde6e3);--soft:light-dark(#61706d,#97a6a2);--field:light-dark(#eff4f2,#273130);--acc:light-dark(#35716a,#8fc7bd);--loss:light-dark(#99583f,#dba58d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 Amiri,"Traditional Arabic",serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:auto;padding:20px 16px 40px;display:grid;gap:14px}
+h1{font-size:25px;line-height:1.4;margin:0;font-weight:700}p{margin:0}.soft{color:var(--soft);font-size:17px}
+bdi,input{font-variant-numeric:tabular-nums}
+button{min-height:46px;padding:4px 18px;border:0;border-radius:23px;background:var(--field);color:var(--ink);font:18px Amiri,serif;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{background:none;color:var(--acc);padding-inline:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:26px;padding:4px}
+.tabs button{background:none;color:var(--soft);padding:4px;white-space:nowrap}.tabs [aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}
+.panel{display:grid;gap:14px}.card{background:var(--card);border-radius:20px;padding:18px 20px}
+.main{text-align:center;padding-block:26px 22px}.big{font-size:clamp(44px,13vw,58px);font-weight:700;line-height:1.35;color:var(--acc)}.big small{font-size:24px;font-weight:400}
+.neg{color:var(--loss)!important}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.trio b{display:block;font-size:21px}
+.trio span{color:var(--soft);font-size:16px}
+</style>
+<div class="top"><h1>حاسبة دخل اللعبة</h1><button type="button" id="upd" hidden>تحديث</button></div>
+<p class="soft" id="ver" role="status" hidden></p>
+<div class="tabs" id="tabs"><button type="button" data-t="calc">الحاسبة</button><button type="button" data-t="back">حساب عكسي</button><button type="button" data-t="cmp">مقارنة</button></div>
+
+<div class="panel" id="p-calc">
+<section class="card main" aria-live="polite">
+<p class="soft" id="lab"></p><p class="big" id="final"></p>
+<div class="trio"><p><b><bdi id="t0"></bdi></b><span>قبل المصاريف</span></p><p><b><bdi id="t1"></bdi></b><span>معدل الشهر</span></p><p><b><bdi id="t2"></bdi></b><span>بالسنة</span></p></div>
+</section>
+
+<style>
+details.card{padding:0}summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;border-radius:20px}
+summary::-webkit-details-marker{display:none}summary span:last-of-type{margin-inline-start:auto}summary::after{content:'';flex:none;width:8px;height:8px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);opacity:.7}details[open]>summary::after{transform:translateY(2px) rotate(225deg)}summary span:last-child{color:var(--soft);font-size:17px;text-align:left}
+.in{padding:2px 20px 20px;display:grid;gap:16px}
+label{display:flex;flex-direction:column;justify-content:flex-end;color:var(--soft);font-size:17px;line-height:1.45}
+input:not([type=checkbox]),select{width:100%;height:50px;margin-top:4px;padding:0 14px;border:0;border-radius:12px;background:var(--field);color:var(--ink);font:21px Amiri,serif}
+input:not([type=checkbox]){direction:ltr;text-align:right}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.w{grid-column:1/-1}
+.item+.item{border-top:1px solid var(--field);padding-top:14px}.item{display:grid;gap:10px}
+.chk{flex-direction:row;justify-content:space-between;align-items:center;color:var(--ink);font-size:20px;min-height:44px;cursor:pointer}
+.chk input{appearance:none;width:48px;height:28px;border-radius:14px;background:light-dark(#c5d0cd,#46534f);margin:0;flex:none;cursor:pointer;transition:background .15s;background-image:radial-gradient(circle,#fff 10px,transparent 10.6px);background-size:28px 28px;background-repeat:no-repeat;background-position:right}
+.chk input:checked{background-color:var(--acc);background-position:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips [aria-pressed=true]{background:var(--acc);color:var(--card)}
+</style>
+<form class="panel" id="form">
+<details class="card" name="f" open><summary><span>التحميلات</span><span id="q1"></span></summary><div class="in"><div class="g">
+<label for="players">العدد كله<input type="text" inputmode="numeric" id="players" value="10000"></label>
+<label for="months">خلال كم شهر؟<input type="text" inputmode="numeric" id="months" value="12"></label></div></div></details>
+
+<details class="card" name="f"><summary><span>المشتريات</span><span id="q2"></span></summary><div class="in" id="buys"></div></details>
+
+<details class="card" name="f"><summary><span>نسبة المشترين</span><span id="q3"></span></summary><div class="in">
+<div class="chips" id="cases"></div>
+<div class="g"><label for="buyA">المشترون في أندرويد %<input type="text" inputmode="decimal" id="buyA" value="1.83"></label>
+<label for="buyI">المشترون في آيفون %<input type="text" inputmode="decimal" id="buyI" value="1.83"></label>
+<label for="share" class="w">كم % من التحميلات على أندرويد؟<input type="text" inputmode="decimal" id="share" value="50"></label></div>
+<p class="soft" id="ios"></p></div></details>
+
+<details class="card" name="f"><summary><span>المصاريف</span><span id="q4"></span></summary><div class="in" id="costs"></div></details>
+
+<details class="card" name="f"><summary><span>الضريبة والمتاجر</span><span id="q5"></span></summary><div class="in"><div class="g">
+<label class="w" for="vat">ضريبة القيمة المضافة %<input type="text" inputmode="decimal" id="vat" value="15"></label>
+<label for="feeA">نسبة قوقل %<input type="text" inputmode="decimal" id="feeA" value="15"></label>
+<label for="feeI">نسبة أبل %<input type="text" inputmode="decimal" id="feeI" value="15"></label></div>
+<p class="soft">15% لأول مليون دولار في السنة، ولازم التسجيل في برنامج أبل للشركات الصغيرة. بدونه 30%.</p></div></details>
+</form>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:17px}th,td{text-align:start;padding:9px 2px;font-weight:400;vertical-align:top}thead th{color:var(--soft)}
+tr.k>*{font-weight:700;color:var(--acc)}.notes{margin:0;padding-inline-start:20px;color:var(--soft);font-size:17px}.notes li{margin-bottom:8px}a{color:var(--acc)}
+</style>
+<details class="card"><summary><span>وين راحت الفلوس؟</span><span></span></summary><div class="in">
+<table><tbody id="flow"></tbody></table>
+<p class="soft">السنة محسوبة على إن التحميلات تستمر بنفس السرعة 12 شهر.</p></div></details>
+<details class="card"><summary><span>التفاصيل لكل متجر</span><span></span></summary><div class="in">
+<table><thead><tr><th></th><th>أندرويد</th><th>آيفون</th><th>المجموع</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<details class="card"><summary><span>من وين جت الأرقام؟</span><span></span></summary><div class="in"><ul class="notes">
+<li>77% من المشترين يشترون أول مرة خلال أسبوعين من التحميل (يونتي 2023)، و92% تقريبًا من الشراء الثاني يجي خلال 30 يوم من الأول (يونتي 2024).</li>
+<li>1.83% و28.81%: تقرير يونتي 2024، للنظامين مع بعض.</li>
+<li>«حسب النظام» 1.8% و2.6%: الوسط بين 10 دول من <a href="https://www.appsflyer.com/blog/measurement-analytics/gaming-app-market-benchmarks-q3/">أبس فلاير، الربع الثالث 2026</a>، للاعبين اللي جو من الإعلانات وخلال 30 يوم.</li>
+<li>«محاكاة أمريكا» من نفس المصدر، وهي متفائلة لسوقنا.</li>
+<li>54%: أقل رقم في دراسة أديكتيف 2022، لألعاب أثقل من لعبتنا.</li>
+<li>«ضعيفة» 1% وحصة 50% لكل نظام: تقدير، مو من مصدر.</li>
+<li>الدولار 3.75 ريال. وما فيه أرقام منشورة وجدناها للخليج أو لألعاب الأطفال.</li></ul></div></details>
+</div>
+
+<div class="panel" id="p-back" hidden>
+<section class="card main" aria-live="polite"><p class="soft">تحتاج</p><p class="big"><bdi id="need"></bdi> <small>تحميل</small></p><p class="soft" id="need2"></p></section>
+<section class="card"><div class="g"><label for="goal">كم تبي يبقى لك؟ ريال<input type="text" inputmode="numeric" id="goal" value="100000"></label>
+<label for="basis">خلال<select id="basis"><option value="1">شهر</option><option value="12">سنة</option><option value="36" selected>3 سنين</option></select></label></div></section>
+<details class="card"><summary><span>كيف انحسبت؟</span><span></span></summary><div class="in"><table><tbody id="nt"></tbody></table>
+<p class="soft">الأسعار ونسبة المشترين والمصاريف من صفحة الحاسبة.</p></div></details>
+</div>
+
+<div class="panel" id="p-cmp" hidden>
+<section class="card main" aria-live="polite"><p class="soft" id="win"></p>
+<div class="g" style="margin-top:8px"><p><span class="soft">الحالة أ</span><b class="big" id="xa" style="display:block;font-size:34px"></b></p><p><span class="soft">الحالة ب</span><b class="big" id="xb" style="display:block;font-size:34px"></b></p></div>
+<p class="soft">ريال، قبل المصاريف</p></section>
+<section class="card"><div class="g" id="ci"></div>
+<div class="chips" style="margin-top:18px"><button type="button" data-copy="a">أرقام الحاسبة إلى أ</button><button type="button" data-copy="b">إلى ب</button></div></section>
+<details class="card"><summary><span>تفاصيل أكثر</span><span></span></summary><div class="in"><p id="even"></p>
+<table><thead><tr><th>ريال</th><th>أ</th><th>ب</th></tr></thead><tbody id="ct"></tbody></table>
+<p class="soft">اكتب 0 في السعر إذا ما تبي تحسب الشراء. وباقي الأرقام من صفحة الحاسبة.</p></div></details>
+</div>
+
+<div class="chips" style="justify-content:center;margin-top:6px"><button type="button" id="sendBtn" style="background:var(--card)">مشاركة ملف للمراجعة</button><button type="button" id="reset" style="background:none;color:var(--soft)">رجوع للأرقام الأساسية</button></div>
+<p class="soft" id="shareMsg" role="status" style="text-align:center"></p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=3.75,KEY='game-income-calc',VERSION=4;
+const NM=['الشراء الأول','الشراء الثاني','الشراء الثالث'],U=['usd','usd2','usd3'],S=['sar','sar2','sar3'],ons=['on1','on2','on3'];
+const CO=[['op','التشغيل'],['ad','التسويق'],['pay','الراتب']];
+const CI=[['n','التحميلات',10000,10000],['p1','سعر الشراء الأول، دولار',7.99,9.99],['p2','سعر الشراء الثاني، دولار',0,0],['p3','سعر الشراء الثالث، دولار',0,0],['b','المشترون %',1.83,1.83]];
+const inp=(id,v,m='decimal',x='')=>`<input type="text" inputmode="${m}" id="${id}" value="${v}" ${x}>`;
+$('buys').innerHTML=NM.map((t,i)=>`<div class="item"><label class="chk" for="${ons[i]}">${t}<input type="checkbox" id="${ons[i]}" checked></label><div class="g" id="g${i}"><label for="${U[i]}">بالدولار${inp(U[i],'9.99')}</label><label for="${S[i]}">بالريال${inp(S[i],'37.46')}</label>${i?`<label class="w" for="${i==1?'two':'three'}">${i==1?'كم % من المشترين يشترون مرة ثانية؟':'كم % من اللي اشتروا مرتين يشترون ثالثة؟'}${i==1?inp('two','28.81'):inp('three','54')}</label>`:''}</div></div>`).join('')+'<p class="soft">السعر اللي تدفعه الأم، والضريبة داخله. <span id="mom"></span></p>';
+$('costs').innerHTML=CO.map(c=>`<div class="item"><div class="g"><label for="c${c[0]}" class="w">${c[1]}، ريال${inp('c'+c[0],0,'numeric')}</label><label for="k${c[0]}">هذا المبلغ<select id="k${c[0]}"><option value="m" selected>كل شهر</option><option value="t">المجموع كله</option></select></label><label for="m${c[0]}">كم شهر تدفعه؟${inp('m'+c[0],'','numeric','placeholder="كل المدة"')}</label></div></div>`).join('');
+$('ci').innerHTML='<p class="soft">الحالة أ</p><p class="soft">الحالة ب</p>'+CI.map(c=>`<p class="w" style="margin-bottom:-14px">${c[1]}</p>`+['a','b'].map((k,i)=>`<label for="${k+c[0]}"><input type="text" inputmode="decimal" id="${k+c[0]}" value="${c[2+i]}" aria-label="${c[1]}، الحالة ${i?'ب':'أ'}"></label>`).join('')).join('');
+const ids=['players','usd','sar','usd2','sar2','usd3','sar3','share','buyA','buyI','two','three','vat','feeA','feeI','months',...CO.flatMap(c=>['c'+c[0],'k'+c[0],'m'+c[0]]),'goal','basis',...CI.flatMap(c=>['a'+c[0],'b'+c[0]])];
+const base=Object.fromEntries(ids.map(i=>[i,$(i).value]));
+const num=(i,max=Infinity)=>{const s=$(i).value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,٬\s%]/g,'');const v=parseFloat(s);return isFinite(v)?Math.min(Math.max(v,0),max):0};
+const f=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-0$/,'0');
+const C=[['أساسية',1.83,1.83],['حسب النظام',1.8,2.6],['ضعيفة',1,1],['محاكاة أمريكا',4.61,5.36]];
+$('cases').innerHTML=C.map((c,i)=>`<button type="button" data-c="${i}">${c[0]}</button>`).join('');
+const dur=m=>m==1?'شهر':m==2?'شهرين':m>2&&m<11?f(m)+' أشهر':f(m)+' شهر';
+let report=()=>'',tab='calc';
+function side(n,buy,fee){
+  const b=n*buy/100,s=b*num('two',100)/100,t=s*num('three',100)/100,keep=(1-fee/100)/(1+num('vat',100)/100);
+  const c=[b,s,t].map((x,i)=>$(ons[i]).checked?x:0),g=c.map((x,i)=>x*num(U[i])*R);
+  const gross=g[0]+g[1]+g[2],noTax=gross/(1+num('vat',100)/100),cut=noTax*fee/100;
+  return{n,b,q1:c[0],q2:c[1],q3:c[2],q:c[0]+c[1]+c[2],w1:g[0]*keep,w2:g[1]*keep,w3:g[2]*keep,gross,tax:gross-noTax,cut,net:noTax-cut};
+}
+const line=(l,v,k)=>`<tr${k?' class="k"':''}><th scope="row">${l}</th>${v.map(x=>`<td class="${x<0&&k?'neg':''}"><bdi>${f(x)}</bdi></td>`).join('')}</tr>`;
+function calc(){
+  const n=num('players'),a=num('share',100)/100,A=side(n*a,num('buyA',100),num('feeA',100)),I=side(n*(1-a),num('buyI',100),num('feeI',100)),T={};
+  for(const k in A)T[k]=A[k]+I[k];
+  const M=Math.max(num('months'),1),mon=T.net/M;
+  const one$=(c,P)=>{const x=num('c'+c[0]);return $('k'+c[0]).value=='t'?x:x*Math.min(num('m'+c[0])||P,P)},costFor=P=>CO.reduce((s,c)=>s+one$(c,P),0),cost=costFor(M),fin=T.net-cost;
+  $('lab').textContent=`${fin<0?'خسارة':'الربح النهائي'} خلال ${dur(M)}`;
+  $('final').innerHTML=`<bdi>${f(Math.abs(fin))}</bdi> <small>ريال</small>`;$('final').classList.toggle('neg',fin<0);
+  [T.net,mon-cost/M,mon*12-costFor(12)].forEach((x,i)=>$('t'+i).textContent=f(x));
+  const on=U.filter((u,i)=>$(ons[i]).checked),top=on.reduce((s,u)=>s+num(u),0);
+  $('q1').innerHTML=`<bdi>${f(n)}</bdi> في ${dur(M)}`;
+  $('q2').textContent=['بدون','شراء واحد','2 مشتريات','3 مشتريات'][on.length]+(on.length?`، ${f(top,2).replace('.00','')} دولار`:'');
+  $('q3').textContent=num('buyA')==num('buyI')?num('buyA')+'%':`${num('buyA')}% و${num('buyI')}%`;
+  $('q4').textContent=cost?f(cost)+' ريال':'بدون';
+  $('q5').textContent=`${num('vat')}% و${num('feeA')}%`+(num('feeA')!=num('feeI')?` و${num('feeI')}%`:'');
+  $('ios').textContent=`والباقي ${+(100-a*100).toFixed(2)}% على آيفون.`;
+  $('mom').textContent=`أكثر شيء تدفعه الأم الواحدة: ${f(top,2)} دولار (${f(top*R,2)} ريال).`;
+  ons.forEach((o,i)=>$('g'+i).hidden=!$(o).checked);
+  for(const c of CO){const z=!num('c'+c[0]);$('k'+c[0]).parentElement.hidden=z;$('m'+c[0]).parentElement.hidden=z||$('k'+c[0]).value=='t'}
+  $('flow').innerHTML=line('دفعته الأمهات',[T.gross])+line('الضريبة',[T.tax])+line('نسبة المتاجر',[T.cut])+line('وصلك قبل المصاريف',[T.net],1)+CO.map(c=>line(c[1],[one$(c,M)])).join('')+line('الربح النهائي',[fin],1);
+  const rows=[['التحميلات','n'],['المشترون','b'],['الشراء الأول، عدد','q1'],['الشراء الثاني، عدد','q2'],['الشراء الثالث، عدد','q3'],['المدفوع، ريال','gross'],['الضريبة، ريال','tax'],['نسبة المتجر، ريال','cut'],['صافي الشراء الأول، ريال','w1'],['صافي الشراء الثاني، ريال','w2'],['صافي الشراء الثالث، ريال','w3'],['مجموع الصافي، ريال','net']];
+  $('tb').innerHTML=rows.map(r=>line(r[0],[A,I,T].map(o=>o[r[1]]),r[1]=='net')).join('');
+  document.querySelectorAll('[data-c]').forEach(b=>{const c=C[b.dataset.c];b.setAttribute('aria-pressed',c[1]===num('buyA')&&c[2]===num('buyI'))});
+  // reverse
+  const unit=side(a,num('buyA',100),num('feeA',100)).net+side(1-a,num('buyI',100),num('feeI',100)).net;
+  const B=num('basis')||1,goal=num('goal'),cB=costFor(B),all=goal+cB,need=unit>0?Math.ceil(all/unit-1e-9):0,avgBuy=(a*num('buyA',100)+(1-a)*num('buyI',100))/100;
+  $('need').textContent=unit>0?f(need):'—';
+  $('need2').textContent=unit>0?(B>1?`${f(need/B)} كل شهر، لمدة ${dur(B)}`:'في الشهر الواحد'):'شغّل شراء واحد على الأقل، وحط له سعر ونسبة مشترين.';
+  $('nt').innerHTML=line('المبلغ اللي تبيه، ريال',[goal])+line('المصاريف في نفس المدة، ريال',[cB])+line('لازم يجي من المتاجر، ريال',[all])+line('عدد المشترين',[need*avgBuy])+`<tr><th scope="row">صافي كل تحميل، ريال</th><td><bdi>${f(unit,2)}</bdi></td></tr>`;
+  // compare
+  const keep=(1-(a*num('feeA',100)+(1-a)*num('feeI',100))/100)/(1+num('vat',100)/100),r2=num('two',100)/100,r3=num('three',100)/100;
+  const X=['a','b'].map(k=>num(k+'n')*num(k+'b',100)/100*(num(k+'p1')+r2*num(k+'p2')+r2*r3*num(k+'p3'))*R*keep),d=X[1]-X[0];
+  const hi=d>0?1:0,hk=hi?'b':'a',eq=X[hi]>0?num(hk+'b',100)*X[1-hi]/X[hi]:0;
+  $('xa').textContent=f(X[0]);$('xb').textContent=f(X[1]);
+  $('win').textContent=Math.abs(d)<.5?'الحالتان متساويتان':`${hi?'ب':'أ'} أعلى بـ ${f(Math.abs(d))} ريال`;
+  $('even').textContent=Math.abs(d)<.5?'':`لو نزل المشترون في الحالة ${hi?'ب':'أ'} من ${num(hk+'b',100)}% إلى ${f(eq,2)}%، تتساوى الحالتان.`;
+  $('ct').innerHTML=line('الصافي قبل المصاريف',X)+line('بالشهر',X.map(x=>x/M))+line('بالسنة',X.map(x=>x/M*12))+line('الربح النهائي خلال '+dur(M),X.map(x=>x-cost),1)+line('الربح النهائي بالسنة',X.map(x=>x/M*12-costFor(12)),1);
+  const g=x=>+(+x).toFixed(4),two=o=>f(o,2),pc=i=>num(i,100)+'%';
+  report=()=>{const L=['ملف نتائج: حاسبة دخل اللعبة','النسخة '+VERSION+'، '+new Date().toLocaleString('en-GB'),'الدولار = 3.75 ريال. النتائج غير مقرّبة إلا لخانتين.','',
+   '== المدخلات ==','التحميلات: '+n,'المدة بالأشهر: '+M,...U.map((u,i)=>`الشراء ${i+1}: ${$(ons[i]).checked?'محسوب':'غير محسوب'}، السعر ${g(num(u))} دولار`),
+   'يشترون مرة ثانية من المشترين: '+pc('two'),'يشترون ثالثة من اللي اشتروا مرتين: '+pc('three'),
+   `حصة أندرويد: ${pc('share')}، وآيفون: ${g(100-num('share',100))}%`,`المشترون: أندرويد ${pc('buyA')}، وآيفون ${pc('buyI')}`,
+   `الضريبة داخل السعر: ${pc('vat')}`,`نسبة المتجر من السعر بعد الضريبة: قوقل ${pc('feeA')}، وأبل ${pc('feeI')}`,
+   ...CO.map(c=>{const t=$('k'+c[0]).value=='t',k=num('m'+c[0]);return `${c[1]}: ${num('c'+c[0])} ريال ${t?'المجموع كله':'كل شهر، '+(k?'لمدة '+k+' شهر':'كل المدة')}. المحسوب في المدة: ${two(one$(c,M))} ريال`}),'',
+   '== الحاسبة (أندرويد | آيفون | المجموع) ==',...rows.map(x=>`${x[0]}: ${[A,I,T].map(o=>two(o[x[1]])).join(' | ')}`),
+   'الصافي قبل المصاريف بالشهر: '+two(mon)+' ريال','الصافي قبل المصاريف بالسنة: '+two(mon*12)+' ريال','الربح النهائي خلال المدة: '+two(T.net-cost)+' ريال','معدل الربح النهائي بالشهر: '+two(mon-cost/M)+' ريال','الربح النهائي بالسنة (التحميلات بنفس السرعة): '+two(mon*12-costFor(12))+' ريال','',
+   '== الحساب العكسي ==',`المطلوب: ${two(goal)} ريال خلال ${B} شهر`,'المصاريف في المدة: '+two(cB)+' ريال','صافي كل تحميل: '+f(unit,4)+' ريال','التحميلات المطلوبة: '+(unit>0?f(need):'غير ممكن'),'',
+   '== المقارنة (أ | ب) ==',...CI.map(c=>`${c[1]}: ${num('a'+c[0])} | ${num('b'+c[0])}`),'الصافي قبل المصاريف: '+X.map(two).join(' | ')+' ريال','الربح النهائي خلال المدة: '+X.map(x=>two(x-cost)).join(' | ')+' ريال','الفرق (ب ناقص أ): '+two(d)+' ريال',
+   Math.abs(d)<.5?'':`نسبة التساوي في الحالة ${hi?'ب':'أ'}: ${f(eq,4)}%`,''];return L.join('\n')};
+  try{localStorage.setItem(KEY,JSON.stringify({v:Object.fromEntries(ids.map(i=>[i,$(i).value])),on:ons.map(o=>$(o).checked)}))}catch(e){}
+}
+const put=(o,g)=>{for(const i of ids)if(typeof o[i]=='string')$(i).value=o[i];ons.forEach((o,i)=>$(o).checked=g[i])};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v){const v=s.v;for(const k of['2','3'])if(!('usd'+k in v)){v['usd'+k]=v.usd;v['sar'+k]=v.sar}put(v,s.on||[true,s.again!==false,s.again!==false])}}catch(e){}
+$('form').addEventListener('submit',e=>e.preventDefault());
+const show=t=>{for(const k of['calc','back','cmp'])$('p-'+k).hidden=k!=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));tab=t;try{localStorage.setItem(KEY+'-tab',t)}catch(e){}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);scrollTo(0,0)}};
+$('p-cmp').addEventListener('click',e=>{const k=e.target.dataset?.copy;if(!k)return;const a=num('share',100)/100;
+  $(k+'n').value=num('players');U.forEach((u,i)=>$(k+'p'+(i+1)).value=$(ons[i]).checked?num(u):0);$(k+'b').value=+(a*num('buyA',100)+(1-a)*num('buyI',100)).toFixed(4);calc()});
+for(const p of['p-back','p-cmp'])$(p).addEventListener('input',calc);
+$('form').addEventListener('input',e=>{
+  const u=U.indexOf(e.target.id),a=S.indexOf(e.target.id);
+  if(u>=0)$(S[u]).value=+(num(U[u])*R).toFixed(2);
+  if(a>=0)$(U[a]).value=+(num(S[a])/R).toFixed(4);
+  calc()});
+$('cases').onclick=e=>{const b=e.target.closest('button');if(b){const c=C[b.dataset.c];$('buyA').value=c[1];$('buyI').value=c[2];calc()}};
+// asks once before wiping the numbers
+let sure=0;$('reset').onclick=e=>{const b=e.target;if(!sure){b.textContent='تأكيد؟ تنمسح أرقامك';sure=setTimeout(()=>{sure=0;b.textContent='رجوع للأرقام الأساسية'},3500);return}clearTimeout(sure);sure=0;b.textContent='رجوع للأرقام الأساسية';put(base,[true,true,true]);calc()};
+$('sendBtn').onclick=async()=>{const m=$('shareMsg'),t=report();
+  try{if(window.App&&App.share){App.share('حساب دخل اللعبة.txt',t);return}
+    if(window.App)App.copy(t);else await navigator.clipboard.writeText(t);
+    m.textContent='انتسخت النتائج كنص. الصقها في المحادثة.'}
+  catch(e){m.textContent='ما قدرت أجهز الملف. جرّب مرة ثانية.'}};
+calc();
+let t0='calc';try{t0=localStorage.getItem(KEY+'-tab')||t0}catch(e){}show($('p-'+t0)?t0:'calc');
+// Android app shell
+window.goBack=()=>{if(tab=='calc')return false;show('calc');return true};
+if(window.App){
+  $('upd').hidden=false;const say=t=>{$('ver').hidden=!t;$('ver').textContent=t};
+  window.onUpdate=(s,v)=>{$('upd').disabled=false;say({same:'عندك آخر نسخة: '+VERSION,done:'نزلت النسخة '+v+'، يتم فتحها الآن',net:'ما قدرت أوصل للإنترنت. جرّب مرة ثانية.',bad:'النسخة الجديدة ما نزلت كاملة. جرّب مرة ثانية.'}[s]||s);if(s=='same')setTimeout(say,4000,'')};
+  $('upd').onclick=()=>{$('upd').disabled=true;say('يبحث عن تحديث…');App.update()};
+  App.ready();
+}
+}
+</script>
+</body>
+</html>
